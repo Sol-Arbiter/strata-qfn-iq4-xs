@@ -1,0 +1,7 @@
+{
+  "upstream_tag": "v0.2.11",
+  "upstream_commit": "c3b3f5035506f3e966f1b4b7b188aeaabae92f1d",
+  "updates_require_qualification": true,
+  "q5_0_mmq_required": true,
+  "instructions": "local-maintenance/UPDATING.md"
+}
