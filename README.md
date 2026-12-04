@@ -50,7 +50,9 @@ From the patched checkout, build `strata-pack` with `tools/iq_pack.py --gguf <fi
 
 ## Full config
 
-Copy the [full server config](strata-qfn-iq4-xs.example.json), replace the `/path/to/` values, and save it as `strata.json` in the patched checkout. The CPU vision settings use `strata-vision` from `tools/vision`, built with `STRATA_VISION_CUDA=OFF` and `LLAMA_DIR` set to the pinned llama.cpp checkout. The reference settings require a **48 GiB process memory-lock limit** for the configured **41.5 GiB** expert RAM tier, which includes **39.5 GiB** of exact-size LRU.
+Copy the [full server config](strata-qfn-iq4-xs.example.json), replace the `/path/to/` values, and save it as `strata.json` in the patched checkout. The CPU vision settings use `strata-vision` from `tools/vision`, built with `STRATA_VISION_CUDA=OFF` and `LLAMA_DIR` set to the pinned llama.cpp checkout. The configured expert RAM tier includes **39.5 GiB** of exact-size LRU.
+
+The reference desktop’s daily launcher grants Strata `CAP_IPC_LOCK`, so it can lock the **41.5 GiB** expert RAM tier with the shell’s normal **2.048 GiB** `RLIMIT_MEMLOCK`. The matched benchmark gave both engines a temporary **48 GiB** process limit. The command below sets that limit for the launch shell and the processes it starts.
 
 ```sh
 # If this launch shell has a lower memory-lock limit
@@ -175,6 +177,8 @@ python serve/server.py --engine strata --config strata.json --host 127.0.0.1 --p
 ## Benchmarks
 
 Measured on 4 December 2026 on an **RTX 5080 16 GB**, **Ryzen 9 9900X3D**, **64 GB DDR5-6000**, and **Samsung 9100 Pro 2 TB PCIe 5.0 NVMe**. Stock is the unpatched pinned upstream build. Each of the 14 pairs used the same submitted prompt on both engines and generated exactly **4,096 tokens** with zero prompt-cache reuse. Each timed run began with a fresh engine. Rates are native **tokens per second** and exclude model startup.
+
+With the everyday Qwen3.8-Flash-Next UD-IQ4_XS inference settings, the patched engine measured **1,329.3–3,651.2 tok/s prefill** (median **3,276.4**) and **62.0–78.6 tok/s decode** (median **67.0**) across the 14 fresh-engine benchmark requests.
 
 Strata SSD decoded faster in all 14 pairs, with a **27.4%** median paired gain. Prefill was faster in 13 pairs, with a **19.3%** median paired gain. Prefill was 17.0% slower on the 16,384-token fiction case.
 
